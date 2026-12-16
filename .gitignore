@@ -3,3 +3,5 @@ dist
 .env.local
 signing/
 android/local.properties
+calculator.apk
+calculator.apk.idsig
