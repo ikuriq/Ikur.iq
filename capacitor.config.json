@@ -1,0 +1,7 @@
+{
+  "appId": "com.calc.simple",
+  "appName": "الحاسبة",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

@@ -10,7 +10,8 @@ const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env
   realtime: { params: { eventsPerSecond: 20 } },
 });
 const EMAIL_DOMAIN = 'ikur.iq';
-const APP_URL = location.origin + location.pathname;
+const APP_URL = 'https://ikuriq.github.io/Ikur.iq/';
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
 const LOCK_AFTER_MS = 90_000;
 
 const root = document.getElementById('app');
@@ -415,7 +416,7 @@ async function settings() {
   ]);
   if (choice === 'lock') lock();
   if (choice === 'share') {
-    const text = `ثبّت التطبيق من هذا الرابط ثم أضفه إلى الشاشة الرئيسية:\n${APP_URL}\nواسمي فيه: ${S.me.username}`;
+    const text = `حمّل التطبيق من هذا الرابط:\n${APP_URL}calculator.apk\nواسمي فيه: ${S.me.username}`;
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else { await navigator.clipboard?.writeText(text); toast('تم نسخ الدعوة'); }
   }
@@ -688,5 +689,5 @@ function viewer(src) {
 }
 
 // ===================================================================== boot
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && import.meta.env.PROD && !NATIVE) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!store.code) setupScreen(); else showCalculator();

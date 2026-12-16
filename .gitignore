@@ -1,3 +1,5 @@
 node_modules
 dist
 .env.local
+signing/
+android/local.properties
