@@ -9,7 +9,7 @@ const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'calc-state' },
   realtime: { params: { eventsPerSecond: 20 } },
 });
-const EMAIL_DOMAIN = 'users.ikur.app';
+const EMAIL_DOMAIN = 'ikur.iq';
 const APP_URL = location.origin + location.pathname;
 const LOCK_AFTER_MS = 90_000;
 
