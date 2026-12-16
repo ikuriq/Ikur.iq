@@ -124,8 +124,6 @@ function authScreen() {
     const email = `${username}@${EMAIL_DOMAIN}`;
     try {
       if (mode === 'signup') {
-        const { data: taken } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle();
-        if (taken) throw new Error('اسم المستخدم محجوز');
         const { data, error } = await supabase.auth.signUp({ email, password: f.p.value });
         if (error) throw error;
         if (!data.session) throw new Error('يجب تعطيل "Confirm email" في إعدادات Supabase أولاً');
@@ -237,7 +235,7 @@ function subscribeDb() {
       conv.lastAt = m.created_at;
       if (S.current?.id === conv.id) {
         S.current.add(m, body);
-        if (m.sender_id !== S.me.id && !document.hidden) supabase.rpc('mark_read', { conv: conv.id });
+        if (m.sender_id !== S.me.id && !document.hidden) supabase.rpc('mark_read', { conv: conv.id }).then(() => {});
       } else if (m.sender_id !== S.me.id) {
         conv.unread++;
         if (S.unlocked && navigator.vibrate) navigator.vibrate(30);
@@ -562,14 +560,19 @@ async function openChat(conv) {
   };
   status();
 
-  // Load history
-  const { data: rows } = await supabase.from('messages').select('*').eq('conversation_id', conv.id).order('created_at', { ascending: true }).limit(300);
-  const bodies = await Promise.all((rows || []).map((m) => decrypt(conv, m)));
-  (rows || []).forEach((m, i) => render(m, bodies[i]));
-  updateReceipt();
-  toBottom();
-  conv.unread = 0;
-  supabase.rpc('mark_read', { conv: conv.id });
+  // Load history (without blocking the composer)
+  (async () => {
+    const { data: rows } = await supabase.from('messages').select('*').eq('conversation_id', conv.id).order('created_at', { ascending: true }).limit(300);
+    const bodies = await Promise.all((rows || []).map((m) => decrypt(conv, m)));
+    const live = [...nodes.values()];
+    live.forEach((n) => n.el.remove()); nodes.clear(); lastSender = null; lastDay = null;
+    (rows || []).forEach((m, i) => render(m, bodies[i]));
+    for (const n of live) if (!nodes.has(n.m.id)) { msgsEl.append(n.el); nodes.set(n.m.id, n); }
+    updateReceipt();
+    toBottom();
+    conv.unread = 0;
+    supabase.rpc('mark_read', { conv: conv.id }).then(() => {});
+  })();
 
   // Composer
   const syncButtons = () => {
